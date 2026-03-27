@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PayLah! Redesign — Full App</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:#E8001A; --red-2:#FF2D44; --red-dim:rgba(232,0,26,0.10); --red-glow:rgba(232,0,26,0.25);
+  --green:#00B37A; --green-dim:rgba(0,179,122,0.10); --amber:#F59E0B; --blue:#2563EB; --blue-dim:rgba(37,99,235,0.10);
+  --bg:#F7F5F2; --bg2:#EDEAE5; --surface:#FFFFFF; --surface2:#F3F1EE; --surface3:#EAE8E3;
+  --ink:#0C0B09; --ink-2:#5C5A55; --ink-3:#A09E99; --ink-4:#C8C6C1;
+  --border:rgba(12,11,9,0.07); --shadow-s:0 1px 4px rgba(0,0,0,0.06),0 2px 12px rgba(0,0,0,0.04);
+  --shadow-m:0 4px 20px rgba(0,0,0,0.09),0 1px 4px rgba(0,0,0,0.04); --shadow-l:0 12px 48px rgba(0,0,0,0.14);
+  --r-sm:14px; --r-md:20px; --r-lg:28px; --r-xl:36px; --nav-h:72px; --safe-bot:20px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Sora',sans-serif;background:#111;display:flex;align-items:flex-start;justify-content:center;min-height:100vh;padding:32px 16px 48px;gap:40px;flex-wrap:wrap;}
+.phone-shell{width:390px;height:844px;background:var(--bg);border-radius:54px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #1C1C1E,0 0 0 11px #3A3A3C,0 40px 100px rgba(0,0,0,0.7);flex-shrink:0;}
+.status-bar{height:44px;background:transparent;display:flex;align-items:center;justify-content:space-between;padding:14px 24px 0;position:relative;z-index:20;}
+.status-time{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-0.02em;}
+.status-icons{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink);}
+.screens-wrap{position:absolute;top:0;left:0;right:0;bottom:0;}
+.screen{position:absolute;top:0;left:0;right:0;bottom:0;display:none;flex-direction:column;background:var(--bg);}
+.screen.active{display:flex;}
+.scroll-area{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(var(--nav-h) + var(--safe-bot) + 12px);scrollbar-width:none;}
+.scroll-area::-webkit-scrollbar{display:none;}
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;height:calc(var(--nav-h) + var(--safe-bot));background:rgba(255,255,255,0.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:0 4px var(--safe-bot);z-index:100;}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;cursor:pointer;border:none;background:none;border-radius:var(--r-sm);transition:opacity 0.15s;}
+.nav-btn:active{opacity:0.6;}
+.nav-icon{width:26px;height:26px;display:flex;align-items:center;justify-content:center;position:relative;}
+.nav-icon svg{width:24px;height:24px;}
+.nav-dot{width:5px;height:5px;border-radius:50%;background:var(--red);position:absolute;top:-1px;right:-1px;}
+.nav-label{font-size:10px;font-weight:600;color:var(--ink-3);letter-spacing:0.01em;}
+.nav-btn.active .nav-label{color:var(--red);}
+.mono{font-family:'JetBrains Mono',monospace;}
+.screen-pad{padding:0 20px;}
+.gap-8{height:8px;} .gap-12{height:12px;} .gap-16{height:16px;} .gap-20{height:20px;} .gap-24{height:24px;}
+.section-row{display:flex;justify-content:space-between;align-items:center;padding:0 20px;margin-bottom:10px;}
+.section-label{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-0.02em;}
+.section-more{font-size:12px;font-weight:600;color:var(--red);cursor:pointer;}
+/* HOME */
+#home .status-bar{background:var(--red);}
+#home .status-time,#home .status-icons{color:rgba(255,255,255,0.9);}
+.hero-card{background:var(--red);margin:0 16px 0;border-radius:0 0 var(--r-xl) var(--r-xl);padding:0 22px 28px;position:relative;overflow:hidden;}
+.hero-card::before{content:'';position:absolute;top:-80px;right:-60px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,0.06);pointer-events:none;}
+.hero-card::after{content:'';position:absolute;bottom:-100px;left:-40px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,0.04);pointer-events:none;}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;padding-top:6px;}
+.hero-greeting{color:rgba(255,255,255,0.65);font-size:12px;font-weight:400;letter-spacing:0.04em;text-transform:uppercase;}
+.hero-name{color:#fff;font-size:20px;font-weight:700;margin-top:2px;letter-spacing:-0.02em;}
+.hero-avatar{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.18);border:2px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff;position:relative;cursor:pointer;}
+.hero-avatar .notif-pip{width:10px;height:10px;background:#FFD60A;border:2px solid var(--red);border-radius:50%;position:absolute;top:-1px;right:-1px;}
+.balance-label{color:rgba(255,255,255,0.55);font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;}
+.balance-display{display:flex;align-items:baseline;gap:2px;}
+.bal-cur{color:rgba(255,255,255,0.75);font-size:20px;font-weight:500;margin-right:4px;}
+.bal-int{color:#fff;font-size:44px;font-weight:800;letter-spacing:-0.04em;font-family:'JetBrains Mono',monospace;line-height:1;}
+.bal-dec{color:rgba(255,255,255,0.65);font-size:24px;font-weight:500;font-family:'JetBrains Mono',monospace;}
+.bal-eye{background:rgba(255,255,255,0.12);border:none;color:rgba(255,255,255,0.7);width:30px;height:30px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-left:8px;align-self:center;}
+.qa-card{margin:-1px 16px 0;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-m);padding:6px 8px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;z-index:2;position:relative;}
+.qa-item{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 4px 12px;cursor:pointer;border-radius:var(--r-sm);border:none;background:none;transition:background 0.1s;}
+.qa-item:active{background:var(--surface2);}
+.qa-icon-wrap{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.qi-red{background:var(--red);} .qi-rdim{background:var(--red-dim);} .qi-blue{background:var(--blue-dim);} .qi-sage{background:rgba(0,179,122,0.10);}
+.qa-label{font-size:11px;font-weight:600;color:var(--ink-2);text-align:center;line-height:1.2;}
+.txn-card{margin:0 16px;background:var(--surface);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-s);}
+.txn-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.1s;}
+.txn-row:last-child{border-bottom:none;}
+.txn-row:active{background:var(--surface2);}
+.txn-ava{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;flex-shrink:0;font-family:'Sora',sans-serif;}
+.ta-out{background:#FFF0F1;color:var(--red);} .ta-in{background:#E6FBF4;color:var(--green);} .ta-mrch{background:#EEF2FF;color:var(--blue);} .ta-top{background:#FFF8E1;color:var(--amber);}
+.txn-meta{flex:1;min-width:0;}
+.txn-name{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.txn-sub{font-size:11.5px;color:var(--ink-3);margin-top:2px;}
+.txn-amt{font-size:15px;font-weight:700;font-family:'JetBrains Mono',monospace;flex-shrink:0;}
+.amt-out{color:var(--ink);} .amt-in{color:var(--green);}
+.split-pill{margin:0 16px;background:var(--ink);border-radius:var(--r-lg);padding:16px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;position:relative;overflow:hidden;transition:transform 0.15s;}
+.split-pill:active{transform:scale(0.98);}
+.split-pill::after{content:'';position:absolute;top:-40px;right:-30px;width:130px;height:130px;border-radius:50%;background:rgba(232,0,26,0.15);}
+.split-emoji-box{width:48px;height:48px;background:var(--red);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;position:relative;z-index:1;}
+.split-copy{position:relative;z-index:1;}
+.split-title{color:#fff;font-size:14px;font-weight:700;}
+.split-sub{color:rgba(255,255,255,0.45);font-size:12px;margin-top:2px;}
+.split-arr{margin-left:auto;color:rgba(255,255,255,0.3);font-size:20px;position:relative;z-index:1;}
+.pocket-wrap{margin:0 16px;background:var(--surface);border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--shadow-s);}
+.pocket-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.pocket-left{display:flex;align-items:center;gap:10px;}
+.pocket-icon{width:34px;height:34px;background:#EEF2FF;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.pocket-name{font-size:14px;font-weight:700;color:var(--ink);}
+.pocket-type{font-size:11px;color:var(--ink-3);margin-top:1px;}
+.pocket-cta{font-size:12px;font-weight:700;color:var(--red);cursor:pointer;}
+.pocket-bar{height:7px;background:var(--bg2);border-radius:4px;overflow:hidden;margin-bottom:8px;}
+.pocket-fill{height:100%;background:linear-gradient(90deg,var(--red-2),var(--red));border-radius:4px;width:62%;}
+.pocket-nums{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);}
+.pocket-saved{font-weight:700;color:var(--ink);font-family:'JetBrains Mono',monospace;}
+.deals-row{margin:0 16px;background:var(--surface);border-radius:var(--r-md);padding:13px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:var(--shadow-s);}
+.deal-icon{width:38px;height:38px;background:#FFF3CD;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.deal-text{flex:1;font-size:13px;font-weight:600;color:var(--ink);}
+.deal-badge{background:var(--red);color:#fff;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;font-family:'JetBrains Mono',monospace;}
+.deal-chev{color:var(--ink-4);font-size:17px;}
+/* SEND */
+.send-header{padding:12px 20px 0;display:flex;align-items:center;gap:12px;}
+.back-btn{width:36px;height:36px;border-radius:50%;background:var(--surface2);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:var(--ink);flex-shrink:0;}
+.send-htitle{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-0.02em;}
+.search-box{margin:14px 20px 0;background:var(--surface);border-radius:var(--r-md);display:flex;align-items:center;gap:10px;padding:12px 16px;box-shadow:var(--shadow-s);}
+.search-box input{flex:1;border:none;outline:none;font-family:'Sora',sans-serif;font-size:14px;font-weight:500;color:var(--ink);background:transparent;}
+.search-box input::placeholder{color:var(--ink-3);font-weight:400;}
+.search-icon{font-size:18px;color:var(--ink-3);}
+.contacts-section{padding:0 20px;}
+.contacts-label{font-size:11px;font-weight:700;color:var(--ink-3);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;}
+.recents-scroll{display:flex;gap:16px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;margin:0 20px;}
+.recents-scroll::-webkit-scrollbar{display:none;}
+.recent-contact{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;flex-shrink:0;}
+.rc-avatar{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#fff;font-family:'Sora',sans-serif;}
+.rc-name{font-size:11px;font-weight:500;color:var(--ink-2);text-align:center;max-width:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.all-contacts{padding:0 20px;}
+.contact-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.contact-row:last-child{border-bottom:none;}
+.contact-row:active .cr-name{color:var(--red);}
+.cr-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0;}
+.cr-info{flex:1;}
+.cr-name{font-size:14px;font-weight:600;color:var(--ink);}
+.cr-handle{font-size:12px;color:var(--ink-3);margin-top:1px;}
+.cr-last{font-size:12px;color:var(--ink-3);font-family:'JetBrains Mono',monospace;}
+.amount-screen{display:flex;flex-direction:column;align-items:center;padding:0 24px;}
+.amt-recipient{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 0 28px;}
+.amt-rec-av{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;}
+.amt-rec-name{font-size:17px;font-weight:700;color:var(--ink);}
+.amt-rec-handle{font-size:13px;color:var(--ink-3);}
+.amt-display{display:flex;align-items:baseline;gap:4px;margin-bottom:10px;}
+.amt-cur{font-size:24px;font-weight:500;color:var(--ink-2);}
+.amt-val{font-size:64px;font-weight:800;color:var(--ink);font-family:'JetBrains Mono',monospace;letter-spacing:-0.04em;line-height:1;}
+.amt-val.has-val{color:var(--red);}
+.note-input{width:100%;background:var(--surface2);border:none;border-radius:var(--r-sm);padding:12px 16px;font-family:'Sora',sans-serif;font-size:13px;color:var(--ink);outline:none;text-align:center;margin-bottom:24px;}
+.note-input::placeholder{color:var(--ink-3);}
+.numpad{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:20px;}
+.num-key{height:60px;border:none;background:var(--surface);border-radius:var(--r-sm);font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.1s;box-shadow:var(--shadow-s);}
+.num-key:active{background:var(--surface3);}
+.num-key.del{background:var(--surface2);font-size:22px;}
+.num-key.empty{background:transparent;box-shadow:none;cursor:default;}
+.send-confirm-btn{width:100%;height:56px;background:var(--red);border:none;border-radius:var(--r-md);color:#fff;font-family:'Sora',sans-serif;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:-0.01em;transition:opacity 0.15s;}
+.send-confirm-btn:active{opacity:0.85;}
+.success-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:200;padding:40px;}
+.success-overlay.show{display:flex;}
+.success-icon{width:80px;height:80px;background:var(--green-dim);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;}
+.success-title{font-size:22px;font-weight:800;color:var(--ink);letter-spacing:-0.03em;}
+.success-sub{font-size:14px;color:var(--ink-3);text-align:center;line-height:1.5;}
+.success-amt{font-size:38px;font-weight:800;color:var(--green);font-family:'JetBrains Mono',monospace;letter-spacing:-0.03em;}
+.success-done{width:100%;height:52px;background:var(--ink);border:none;border-radius:var(--r-md);color:#fff;font-family:'Sora',sans-serif;font-size:15px;font-weight:700;cursor:pointer;}
+/* HISTORY */
+.hist-header{padding:12px 20px 0;}
+.hist-title{font-size:22px;font-weight:800;color:var(--ink);letter-spacing:-0.03em;margin-bottom:14px;}
+.filter-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+.filter-tabs::-webkit-scrollbar{display:none;}
+.filter-tab{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;border:none;background:var(--surface);color:var(--ink-2);box-shadow:var(--shadow-s);transition:all 0.15s;flex-shrink:0;}
+.filter-tab.active{background:var(--red);color:#fff;}
+.hist-date-group{padding:18px 20px 0;}
+.hist-date-label{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px;}
+.hist-card{background:var(--surface);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-s);}
+.hist-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);}
+.hist-row:last-child{border-bottom:none;}
+.hist-ava{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;flex-shrink:0;}
+.hist-info{flex:1;min-width:0;}
+.hist-name{font-size:14px;font-weight:600;color:var(--ink);}
+.hist-sub{font-size:11.5px;color:var(--ink-3);margin-top:2px;}
+.hist-right{text-align:right;}
+.hist-amt{font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.hist-status{font-size:10.5px;margin-top:2px;}
+.hs-done{color:var(--green);} .hs-pend{color:var(--amber);}
+/* SPLIT */
+.split-header{padding:12px 20px 0;display:flex;align-items:center;gap:12px;}
+.split-hero{margin:16px 20px 0;background:var(--ink);border-radius:var(--r-xl);padding:24px;position:relative;overflow:hidden;}
+.split-hero::before{content:'';position:absolute;bottom:-60px;right:-40px;width:180px;height:180px;border-radius:50%;background:rgba(232,0,26,0.2);}
+.sh-label{color:rgba(255,255,255,0.5);font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;}
+.sh-title{color:#fff;font-size:22px;font-weight:800;letter-spacing:-0.03em;margin-bottom:4px;}
+.sh-sub{color:rgba(255,255,255,0.45);font-size:13px;}
+.sh-amt{color:#fff;font-size:38px;font-weight:800;font-family:'JetBrains Mono',monospace;letter-spacing:-0.03em;margin-top:16px;position:relative;z-index:1;}
+.sh-per{color:rgba(255,255,255,0.5);font-size:14px;font-weight:500;}
+.members-list{padding:0 20px;}
+.member-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);}
+.member-row:last-child{border-bottom:none;}
+.mem-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0;}
+.mem-info{flex:1;}
+.mem-name{font-size:14px;font-weight:600;color:var(--ink);}
+.mem-status{font-size:12px;margin-top:1px;}
+.ms-paid{color:var(--green);font-weight:600;} .ms-owed{color:var(--amber);font-weight:600;}
+.mem-amt{font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--ink);}
+.new-split-btn{margin:0 20px;width:calc(100% - 40px);height:54px;background:var(--red);border:none;border-radius:var(--r-md);color:#fff;font-family:'Sora',sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:-0.01em;}
+.new-split-btn:active{opacity:0.85;}
+.past-splits{padding:0 20px;}
+.past-split-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.past-split-row:last-child{border-bottom:none;}
+.ps-icon{width:44px;height:44px;background:var(--surface2);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.ps-info{flex:1;}
+.ps-name{font-size:14px;font-weight:600;color:var(--ink);}
+.ps-meta{font-size:12px;color:var(--ink-3);margin-top:2px;}
+.ps-status{font-size:12px;font-weight:700;}
+.ps-settled{color:var(--green);} .ps-pending{color:var(--amber);}
+/* REWARDS */
+.rew-header{padding:12px 20px 0;}
+.rew-title{font-size:22px;font-weight:800;color:var(--ink);letter-spacing:-0.03em;margin-bottom:4px;}
+.rew-sub{font-size:13px;color:var(--ink-3);}
+.points-card{margin:16px 20px 0;background:linear-gradient(135deg,#E8001A 0%,#FF4D5E 100%);border-radius:var(--r-xl);padding:24px;position:relative;overflow:hidden;}
+.points-card::after{content:'';position:absolute;top:-40px;right:-30px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,0.08);}
+.pc-label{color:rgba(255,255,255,0.65);font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:4px;}
+.pc-pts{color:#fff;font-size:46px;font-weight:800;font-family:'JetBrains Mono',monospace;letter-spacing:-0.04em;line-height:1;}
+.pc-unit{color:rgba(255,255,255,0.65);font-size:18px;font-weight:400;margin-left:4px;}
+.pc-expires{color:rgba(255,255,255,0.5);font-size:12px;margin-top:8px;}
+.pc-progress-label{color:rgba(255,255,255,0.65);font-size:11px;margin-top:16px;margin-bottom:6px;}
+.pc-progress{height:5px;background:rgba(255,255,255,0.2);border-radius:3px;overflow:hidden;position:relative;z-index:1;}
+.pc-fill{height:100%;background:rgba(255,255,255,0.8);border-radius:3px;width:68%;}
+.cashback-cards{display:flex;gap:12px;overflow-x:auto;padding:0 20px;scrollbar-width:none;}
+.cashback-cards::-webkit-scrollbar{display:none;}
+.cb-card{background:var(--surface);border-radius:var(--r-lg);padding:16px;width:160px;flex-shrink:0;box-shadow:var(--shadow-s);cursor:pointer;}
+.cb-emoji{font-size:28px;margin-bottom:10px;}
+.cb-merchant{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px;}
+.cb-offer{font-size:11px;color:var(--ink-3);line-height:1.4;margin-bottom:10px;}
+.cb-tag{display:inline-block;background:var(--red-dim);color:var(--red);font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;font-family:'JetBrains Mono',monospace;}
+.voucher-list{padding:0 20px;}
+.voucher-row{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border-radius:var(--r-md);margin-bottom:10px;box-shadow:var(--shadow-s);cursor:pointer;position:relative;overflow:hidden;}
+.voucher-row::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red);border-radius:4px 0 0 4px;}
+.vou-icon{font-size:26px;flex-shrink:0;}
+.vou-info{flex:1;}
+.vou-title{font-size:14px;font-weight:700;color:var(--ink);}
+.vou-sub{font-size:12px;color:var(--ink-3);margin-top:2px;}
+.vou-expiry{font-size:10.5px;color:var(--amber);font-weight:600;margin-top:3px;}
+.vou-val{font-size:16px;font-weight:800;color:var(--red);font-family:'JetBrains Mono',monospace;flex-shrink:0;}
+/* PROFILE */
+.profile-hero{background:var(--red);padding:24px 20px 32px;display:flex;align-items:center;gap:16px;position:relative;overflow:hidden;}
+.profile-hero::after{content:'';position:absolute;bottom:-60px;right:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.07);}
+.ph-avatar{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,0.2);border:3px solid rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;flex-shrink:0;}
+.ph-name{color:#fff;font-size:20px;font-weight:800;letter-spacing:-0.02em;}
+.ph-phone{color:rgba(255,255,255,0.6);font-size:13px;margin-top:3px;}
+.ph-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,0.15);border-radius:20px;padding:3px 10px;font-size:11px;color:rgba(255,255,255,0.85);font-weight:600;margin-top:8px;}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:-16px 20px 0;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-m);z-index:2;position:relative;overflow:hidden;}
+.pstat{padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;border-right:1px solid var(--border);}
+.pstat:last-child{border-right:none;}
+.pstat-val{font-size:18px;font-weight:800;color:var(--ink);font-family:'JetBrains Mono',monospace;letter-spacing:-0.03em;}
+.pstat-label{font-size:10px;font-weight:500;color:var(--ink-3);text-align:center;}
+.menu-group{background:var(--surface);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-s);}
+.menu-item{display:flex;align-items:center;gap:14px;padding:15px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.1s;}
+.menu-item:last-child{border-bottom:none;}
+.menu-item:active{background:var(--surface2);}
+.mi-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.mi-text{flex:1;font-size:14px;font-weight:600;color:var(--ink);}
+.mi-right{font-size:17px;color:var(--ink-4);}
+.mi-tag{font-size:10px;font-weight:700;color:var(--green);background:var(--green-dim);padding:2px 7px;border-radius:5px;}
+.logout-btn{margin:0 20px;width:calc(100% - 40px);height:50px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-md);color:var(--red);font-family:'Sora',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:background 0.1s;}
+.logout-btn:active{background:var(--surface2);}
+/* QR */
+.qr-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:#000;display:none;flex-direction:column;z-index:300;}
+.qr-overlay.show{display:flex;}
+.qr-viewfinder{flex:1;display:flex;align-items:center;justify-content:center;position:relative;}
+.qr-bg{position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,0.03) 0px,rgba(255,255,255,0.03) 1px,transparent 1px,transparent 40px),repeating-linear-gradient(90deg,rgba(255,255,255,0.03) 0px,rgba(255,255,255,0.03) 1px,transparent 1px,transparent 40px);}
+.qr-frame{width:220px;height:220px;position:relative;z-index:1;}
+.qr-corner{position:absolute;width:30px;height:30px;border-color:#fff;border-style:solid;}
+.qr-corner.tl{top:0;left:0;border-width:3px 0 0 3px;border-radius:4px 0 0 0;}
+.qr-corner.tr{top:0;right:0;border-width:3px 3px 0 0;border-radius:0 4px 0 0;}
+.qr-corner.bl{bottom:0;left:0;border-width:0 0 3px 3px;border-radius:0 0 0 4px;}
+.qr-corner.br{bottom:0;right:0;border-width:0 3px 3px 0;border-radius:0 0 4px 0;}
+.qr-scan-line{position:absolute;left:10px;right:10px;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent);animation:scanline 2s ease-in-out infinite;top:50%;}
+@keyframes scanline{0%,100%{top:10%;opacity:0.5;}50%{top:90%;opacity:1;}}
+.qr-instructions{padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px;}
+.qr-hint{color:rgba(255,255,255,0.5);font-size:14px;text-align:center;line-height:1.5;}
+.qr-close{background:rgba(255,255,255,0.1);border:none;color:#fff;padding:12px 32px;border-radius:30px;font-family:'Sora',sans-serif;font-size:14px;font-weight:600;cursor:pointer;}
+.qr-top-bar{padding:54px 20px 16px;display:flex;justify-content:space-between;align-items:center;}
+.qr-top-title{color:#fff;font-size:18px;font-weight:700;}
+.qr-flash-btn{color:rgba(255,255,255,0.6);font-size:24px;cursor:pointer;}
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.screen.active>*{animation:fadeUp 0.3s ease both;}
+.screen.active>*:nth-child(1){animation-delay:0.02s;}
+.screen.active>*:nth-child(2){animation-delay:0.06s;}
+.screen.active>*:nth-child(3){animation-delay:0.10s;}
+.screen.active>*:nth-child(4){animation-delay:0.14s;}
+/* ═══ MORE SHEET ═══ */
+.more-sheet{position:absolute;bottom:0;left:0;right:0;background:var(--surface);border-radius:var(--r-xl) var(--r-xl) 0 0;box-shadow:0 -12px 48px rgba(0,0,0,0.18);z-index:250;display:none;padding-bottom:36px;}
+.more-sheet.show{display:block;animation:sheetUp 0.28s cubic-bezier(0.32,0.72,0,1) both;}
+@keyframes sheetUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.more-scrim{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.3);z-index:249;display:none;}
+.more-scrim.show{display:block;}
+.sheet-handle{width:36px;height:4px;background:var(--ink-4);border-radius:2px;margin:12px auto 20px;}
+.sheet-title{font-size:16px;font-weight:700;color:var(--ink);padding:0 20px 16px;letter-spacing:-0.02em;}
+.more-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0 12px;}
+.more-item{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px;cursor:pointer;border-radius:var(--r-sm);border:none;background:none;transition:background 0.1s;}
+.more-item:active{background:var(--surface2);}
+.more-icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.more-label{font-size:11px;font-weight:600;color:var(--ink-2);text-align:center;line-height:1.3;}
+/* ═══ SUB-SCREEN SHARED ═══ */
+.sub-screen{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--bg);display:none;flex-direction:column;z-index:200;}
+.sub-screen.show{display:flex;}
+.sub-header{padding:12px 20px 0;display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.sub-title{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-0.02em;}
+.sub-scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:32px;scrollbar-width:none;}
+.sub-scroll::-webkit-scrollbar{display:none;}
+/* ═══ NEW SPLIT FLOW ═══ */
+.step-indicator{display:flex;gap:6px;justify-content:center;padding:16px 0 8px;}
+.step-dot{width:6px;height:6px;border-radius:50%;background:var(--ink-4);transition:all 0.2s;}
+.step-dot.active{width:20px;border-radius:3px;background:var(--red);}
+.split-step{display:none;flex-direction:column;padding:0 20px;}
+.split-step.active{display:flex;}
+.split-form-label{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px;}
+.split-input{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:14px 16px;font-family:'Sora',sans-serif;font-size:15px;font-weight:600;color:var(--ink);outline:none;transition:border-color 0.15s;}
+.split-input:focus{border-color:var(--red);}
+.split-amount-big{width:100%;text-align:center;background:var(--surface2);border:none;border-radius:var(--r-md);padding:20px 16px;font-family:'JetBrains Mono',monospace;font-size:38px;font-weight:800;color:var(--red);outline:none;}
+.participant-chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.pchip{display:flex;align-items:center;gap:6px;background:var(--surface);border-radius:20px;padding:6px 12px 6px 8px;box-shadow:var(--shadow-s);}
+.pchip-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;}
+.pchip-name{font-size:12px;font-weight:600;color:var(--ink);}
+.pchip-x{font-size:14px;color:var(--ink-3);cursor:pointer;margin-left:2px;}
+.add-participant-btn{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1.5px dashed var(--ink-4);border-radius:var(--r-sm);padding:12px 16px;cursor:pointer;width:100%;}
+.apb-label{font-size:14px;font-weight:600;color:var(--ink-2);}
+.split-preview-card{background:var(--ink);border-radius:var(--r-lg);padding:20px;margin-bottom:16px;position:relative;overflow:hidden;}
+.split-preview-card::before{content:'';position:absolute;bottom:-40px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(232,0,26,0.2);}
+.spc-name{color:rgba(255,255,255,0.55);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;}
+.spc-title{color:#fff;font-size:18px;font-weight:800;letter-spacing:-0.02em;margin-bottom:12px;}
+.spc-each{color:#fff;font-size:32px;font-weight:800;font-family:'JetBrains Mono',monospace;letter-spacing:-0.03em;}
+.spc-sub{color:rgba(255,255,255,0.45);font-size:13px;margin-top:2px;}
+.split-member-preview{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.split-member-preview:last-child{border-bottom:none;}
+.next-btn{width:100%;height:54px;background:var(--red);border:none;border-radius:var(--r-md);color:#fff;font-family:'Sora',sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;}
+.next-btn:active{opacity:0.85;}
+.next-btn.secondary{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-s);}
+/* ═══ NOTIFICATIONS ═══ */
+.notif-row{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;position:relative;}
+.notif-row:last-child{border-bottom:none;}
+.notif-row.unread{background:rgba(232,0,26,0.03);}
+.notif-row:active{background:var(--surface2);}
+.notif-unread-dot{width:7px;height:7px;border-radius:50%;background:var(--red);position:absolute;left:8px;top:20px;}
+.notif-icon-wrap{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.notif-body{flex:1;}
+.notif-title{font-size:14px;font-weight:600;color:var(--ink);}
+.notif-desc{font-size:12px;color:var(--ink-3);margin-top:2px;line-height:1.4;}
+.notif-time{font-size:11px;color:var(--ink-4);margin-top:4px;}
+.notif-group-label{padding:14px 20px 6px;font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.07em;}
+/* ═══ SAVING POCKETS ═══ */
+.pocket-full-card{margin:0;background:var(--surface);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-s);}
+.pfc-header{background:var(--red);padding:20px;display:flex;justify-content:space-between;align-items:flex-start;}
+.pfc-name{color:#fff;font-size:18px;font-weight:800;}
+.pfc-type{color:rgba(255,255,255,0.6);font-size:12px;margin-top:2px;}
+.pfc-emoji{font-size:32px;}
+.pfc-body{padding:16px 18px;}
+.pfc-amount{font-size:32px;font-weight:800;color:var(--ink);font-family:'JetBrains Mono',monospace;letter-spacing:-0.03em;margin-bottom:4px;}
+.pfc-goal-line{font-size:12px;color:var(--ink-3);margin-bottom:12px;}
+.pfc-bar{height:8px;background:var(--bg2);border-radius:4px;overflow:hidden;margin-bottom:6px;}
+.pfc-fill{height:100%;background:linear-gradient(90deg,var(--red-2),var(--red));border-radius:4px;}
+.pfc-pct{font-size:11px;font-weight:700;color:var(--red);margin-bottom:16px;}
+.pfc-action-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.pfc-btn{height:44px;border-radius:var(--r-sm);font-family:'Sora',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;}
+.pfc-btn.primary{background:var(--red);color:#fff;}
+.pfc-btn.ghost{background:var(--surface2);color:var(--ink);}
+.add-pocket-btn{width:100%;height:54px;background:var(--surface);border:1.5px dashed var(--ink-4);border-radius:var(--r-md);color:var(--ink-2);font-family:'Sora',sans-serif;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+/* ═══ LINKED ACCOUNT ═══ */
+.linked-card{background:var(--surface);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-s);}
+.linked-row{display:flex;align-items:center;gap:14px;padding:16px;border-bottom:1px solid var(--border);}
+.linked-row:last-child{border-bottom:none;}
+.linked-bank-logo{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.linked-info{flex:1;}
+.linked-bank{font-size:14px;font-weight:700;color:var(--ink);}
+.linked-acc{font-size:12px;color:var(--ink-3);margin-top:2px;font-family:'JetBrains Mono',monospace;}
+.linked-status{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;}
+.ls-active{color:var(--green);}
+.ls-active::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;}
+.add-bank-btn{width:100%;height:54px;background:var(--surface);border:1.5px dashed var(--ink-4);border-radius:var(--r-md);color:var(--red);font-family:'Sora',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+/* ═══ CHANGE PIN ═══ */
+.pin-display{display:flex;gap:16px;justify-content:center;padding:24px 0;}
+.pin-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink-4);transition:all 0.15s;}
+.pin-dot.filled{background:var(--red);border-color:var(--red);}
+.pin-step-label{text-align:center;font-size:13px;color:var(--ink-3);margin-bottom:8px;}
+.pin-title-big{text-align:center;font-size:20px;font-weight:800;color:var(--ink);letter-spacing:-0.02em;margin-bottom:4px;}
+/* ═══ BIOMETRIC ═══ */
+.bio-hero{display:flex;flex-direction:column;align-items:center;padding:32px 20px 20px;}
+.bio-icon-ring{width:100px;height:100px;border-radius:50%;background:var(--red-dim);display:flex;align-items:center;justify-content:center;font-size:48px;margin-bottom:20px;}
+.bio-title{font-size:20px;font-weight:800;color:var(--ink);letter-spacing:-0.02em;text-align:center;margin-bottom:8px;}
+.bio-desc{font-size:13px;color:var(--ink-3);text-align:center;line-height:1.6;max-width:260px;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:16px;background:var(--surface);border-radius:var(--r-md);box-shadow:var(--shadow-s);}
+.toggle-label{font-size:14px;font-weight:600;color:var(--ink);}
+.toggle-sub{font-size:12px;color:var(--ink-3);margin-top:2px;}
+.toggle-switch{width:50px;height:28px;border-radius:14px;background:var(--green);display:flex;align-items:center;padding:3px;cursor:pointer;transition:background 0.2s;position:relative;}
+.toggle-switch.off{background:var(--ink-4);}
+.toggle-thumb{width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.2);transition:transform 0.2s;}
+.toggle-switch:not(.off) .toggle-thumb{transform:translateX(22px);}
+/* ═══ TRANSACTION LIMITS ═══ */
+.limit-card{background:var(--surface);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-s);}
+.limit-row{padding:16px;border-bottom:1px solid var(--border);}
+.limit-row:last-child{border-bottom:none;}
+.limit-label{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px;}
+.limit-sub{font-size:11px;color:var(--ink-3);margin-bottom:10px;}
+.limit-bar-track{height:6px;background:var(--bg2);border-radius:3px;overflow:hidden;}
+.limit-bar-fill{height:100%;border-radius:3px;background:var(--red);}
+.limit-nums{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;}
+.limit-used{font-weight:700;color:var(--ink);font-family:'JetBrains Mono',monospace;}
+.limit-max{color:var(--ink-3);font-family:'JetBrains Mono',monospace;}
+.limit-edit-btn{margin-top:8px;background:none;border:1px solid var(--border);border-radius:8px;padding:5px 12px;font-family:'Sora',sans-serif;font-size:11px;font-weight:700;color:var(--red);cursor:pointer;}
+/* SIDE PANEL */
+.side-panel{max-width:340px;padding-top:32px;align-self:flex-start;}
+.sp-badge{display:inline-block;background:var(--red);color:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;padding:4px 12px;border-radius:20px;margin-bottom:14px;letter-spacing:0.04em;}
+.sp-title{color:#fff;font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.1;margin-bottom:10px;font-family:'Sora',sans-serif;}
+.sp-sub{color:#666;font-size:13px;font-family:'Sora',sans-serif;line-height:1.6;margin-bottom:28px;}
+.sp-nav-hint{background:#1C1C1C;border-radius:14px;padding:14px 16px;margin-bottom:28px;}
+.sp-nav-hint-label{color:#888;font-size:11px;font-family:'Sora',sans-serif;margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;}
+.screen-nav-list{display:flex;flex-wrap:wrap;gap:6px;}
+.snl-chip{background:#2A2A2A;border-radius:8px;padding:5px 10px;font-size:11px;font-family:'Sora',sans-serif;color:#aaa;display:flex;gap:5px;align-items:center;}
+.snl-chip.active{background:rgba(232,0,26,0.2);color:#FF6B7A;}
+.finding-item{display:flex;gap:12px;margin-bottom:18px;align-items:flex-start;}
+.fi-num{width:24px;height:24px;border-radius:50%;background:rgba(232,0,26,0.2);color:#FF6B7A;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'JetBrains Mono',monospace;margin-top:1px;}
+.fi-title{color:#DDD;font-size:13px;font-weight:700;font-family:'Sora',sans-serif;margin-bottom:2px;}
+.fi-desc{color:#666;font-size:12px;font-family:'Sora',sans-serif;line-height:1.5;}
+.fi-tag{display:inline-block;background:rgba(232,0,26,0.12);color:#FF6B7A;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:4px;margin-top:4px;font-family:'JetBrains Mono',monospace;letter-spacing:0.02em;}
+.sp-divider{height:1px;background:#222;margin:24px 0;}
+.sp-footer{color:#444;font-size:11px;font-family:'Sora',sans-serif;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+
+  <!-- ① HOME -->
+  <div class="screen active" id="home">
+    <div class="status-bar"><span class="status-time">9:41</span><span class="status-icons">●●● 5G 🔋</span></div>
+    <div class="scroll-area">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div><div class="hero-greeting">Good morning,</div><div class="hero-name">Wei Jie 👋</div></div>
+          <div class="hero-avatar" onclick="goScreen('profile')">W<div class="notif-pip"></div></div>
+        </div>
+        <div class="balance-label">PayLah Balance</div>
+        <div class="balance-display">
+          <span class="bal-cur">S$</span>
+          <span class="bal-int mono">248</span>
+          <span class="bal-dec mono">.50</span>
+          <button class="bal-eye" onclick="toggleBalance(this)">👁</button>
+        </div>
+      </div>
+      <div class="qa-card">
+        <button class="qa-item" onclick="showQR()"><div class="qa-icon-wrap qi-red">📷</div><span class="qa-label">Scan QR</span></button>
+        <button class="qa-item" onclick="goScreen('send')"><div class="qa-icon-wrap qi-rdim">↗</div><span class="qa-label">Send</span></button>
+        <button class="qa-item" onclick="goScreen('history')"><div class="qa-icon-wrap qi-blue">📋</div><span class="qa-label">History</span></button>
+        <button class="qa-item" onclick="showMore()"><div class="qa-icon-wrap qi-sage">⋯</div><span class="qa-label">More</span></button>
+      </div>
+      <div class="gap-20"></div>
+      <div class="section-row"><span class="section-label">Recent</span><span class="section-more" onclick="goScreen('history')">See all →</span></div>
+      <div class="txn-card">
+        <div class="txn-row"><div class="txn-ava ta-in">A</div><div class="txn-meta"><div class="txn-name">Ahmad Razif</div><div class="txn-sub">Today, 10:22 AM · Received</div></div><div class="txn-amt amt-in">+$30.00</div></div>
+        <div class="txn-row"><div class="txn-ava ta-mrch">🍜</div><div class="txn-meta"><div class="txn-name">Maxwell Food Centre</div><div class="txn-sub">Yesterday · QR Payment</div></div><div class="txn-amt amt-out">−$6.50</div></div>
+        <div class="txn-row"><div class="txn-ava ta-out">S</div><div class="txn-meta"><div class="txn-name">Siti Norzahra</div><div class="txn-sub">Mon, 17 Mar · Sent</div></div><div class="txn-amt amt-out">−$25.00</div></div>
+      </div>
+      <div class="gap-20"></div>
+      <div class="split-pill" onclick="goScreen('split')"><div class="split-emoji-box">🧾</div><div class="split-copy"><div class="split-title">Split a Bill</div><div class="split-sub">Divide group expenses easily</div></div><div class="split-arr">›</div></div>
+      <div class="gap-20"></div>
+      <div class="section-row"><span class="section-label">Saving Pocket</span><span class="section-more">+ New</span></div>
+      <div class="pocket-wrap">
+        <div class="pocket-top"><div class="pocket-left"><div class="pocket-icon">✈️</div><div><div class="pocket-name">Japan Trip</div><div class="pocket-type">Savings Goal</div></div></div><div class="pocket-cta">Top up</div></div>
+        <div class="pocket-bar"><div class="pocket-fill"></div></div>
+        <div class="pocket-nums"><div>Saved <span class="pocket-saved">$1,240</span></div><div>Goal $2,000 · 62%</div></div>
+      </div>
+      <div class="gap-20"></div>
+      <div class="deals-row" onclick="goScreen('rewards')"><div class="deal-icon">🎁</div><div class="deal-text">Deals & Cashback</div><span class="deal-badge">5 new</span><div class="deal-chev">›</div></div>
+      <div class="gap-20"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn active" onclick="goScreen('home')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9L12 2L21 9V20C21 20.55 20.55 21 20 21H15V15H9V21H4C3.45 21 3 20.55 3 20V9Z" stroke="#E8001A" stroke-width="2" stroke-linejoin="round"/></svg></div><span class="nav-label" style="color:var(--red)">Home</span></button>
+      <button class="nav-btn" onclick="goScreen('send')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13" stroke="#A09E99" stroke-width="2" stroke-linecap="round"/><path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="#A09E99" stroke-width="2" stroke-linejoin="round"/></svg></div><span class="nav-label">Send</span></button>
+      <button class="nav-btn" onclick="showQR()"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="3" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="3" y="13" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="13" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="18" y="13" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="18" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="18" y="18" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/></svg></div><span class="nav-label">Scan</span></button>
+      <button class="nav-btn" onclick="goScreen('history')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#A09E99" stroke-width="2"/><path d="M12 7V12L15 15" stroke="#A09E99" stroke-width="2" stroke-linecap="round"/></svg></div><span class="nav-label">History</span></button>
+      <button class="nav-btn" onclick="goScreen('profile')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#A09E99" stroke-width="2"/><path d="M4 20C4 17 7.58 15 12 15C16.42 15 20 17 20 20" stroke="#A09E99" stroke-width="2" stroke-linecap="round"/></svg></div><span class="nav-label">Profile</span></button>
+    </div>
+    <!-- MORE SHEET -->
+    <div class="more-scrim" id="moreScrim" onclick="hideMore()"></div>
+    <div class="more-sheet" id="moreSheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">More Services</div>
+      <div class="more-grid">
+        <button class="more-item" onclick="hideMore();goScreen('split')"><div class="more-icon" style="background:var(--red-dim)">🧾</div><span class="more-label">Split Bills</span></button>
+        <button class="more-item" onclick="hideMore();openSub('savingsScreen')"><div class="more-icon" style="background:#EEF2FF">💰</div><span class="more-label">Savings</span></button>
+        <button class="more-item" onclick="hideMore();goScreen('rewards')"><div class="more-icon" style="background:#FFF8E1">🎁</div><span class="more-label">Rewards</span></button>
+        <button class="more-item" onclick="hideMore();openSub('linkedScreen')"><div class="more-icon" style="background:#F0FBF4">🔗</div><span class="more-label">Linked Accts</span></button>
+        <button class="more-item" onclick="hideMore();openSub('notifScreen')"><div class="more-icon" style="background:#FFF0F1">🔔</div><span class="more-label">Notifications</span></button>
+        <button class="more-item"><div class="more-icon" style="background:#F5F0FF">🧾</div><span class="more-label">e-Statements</span></button>
+        <button class="more-item"><div class="more-icon" style="background:#F0FBF4">📊</div><span class="more-label">Spending</span></button>
+        <button class="more-item" onclick="hideMore();goScreen('profile')"><div class="more-icon" style="background:var(--surface2)">⚙️</div><span class="more-label">Settings</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② SEND -->
+  <div class="screen" id="send">
+    <div class="status-bar"></div>
+    <div class="send-header"><button class="back-btn" onclick="goScreen('home')">←</button><span class="send-htitle">Send Money</span></div>
+    <div class="search-box"><span class="search-icon">🔍</span><input type="text" placeholder="Search name or PayLah ID…" id="contactSearch" oninput="filterContacts(this.value)"></div>
+    <div class="scroll-area" style="padding-top:16px">
+      <div class="section-row"><span class="section-label">Recent</span></div>
+      <div class="recents-scroll">
+        <div class="recent-contact" onclick="selectContact('Ahmad','A','#E8001A')"><div class="rc-avatar" style="background:#E8001A">A</div><span class="rc-name">Ahmad</span></div>
+        <div class="recent-contact" onclick="selectContact('Siti','S','#7C3AED')"><div class="rc-avatar" style="background:#7C3AED">S</div><span class="rc-name">Siti</span></div>
+        <div class="recent-contact" onclick="selectContact('Kai Ting','K','#2563EB')"><div class="rc-avatar" style="background:#2563EB">K</div><span class="rc-name">Kai Ting</span></div>
+        <div class="recent-contact" onclick="selectContact('Priya','P','#00B37A')"><div class="rc-avatar" style="background:#00B37A">P</div><span class="rc-name">Priya</span></div>
+        <div class="recent-contact" onclick="selectContact('Marcus','M','#F59E0B')"><div class="rc-avatar" style="background:#F59E0B">M</div><span class="rc-name">Marcus</span></div>
+      </div>
+      <div class="gap-20"></div>
+      <div class="section-row"><span class="section-label">All Contacts</span></div>
+      <div class="all-contacts" id="allContacts">
+        <div class="contact-row" onclick="selectContact('Ahmad Razif','A','#E8001A')"><div class="cr-av" style="background:#E8001A">A</div><div class="cr-info"><div class="cr-name">Ahmad Razif</div><div class="cr-handle">@ahmadrazif</div></div><div class="cr-last">$30.00</div></div>
+        <div class="contact-row" onclick="selectContact('Kai Ting','K','#2563EB')"><div class="cr-av" style="background:#2563EB">K</div><div class="cr-info"><div class="cr-name">Kai Ting</div><div class="cr-handle">@kaiting96</div></div><div class="cr-last">$12.50</div></div>
+        <div class="contact-row" onclick="selectContact('Marcus Lim','M','#F59E0B')"><div class="cr-av" style="background:#F59E0B">M</div><div class="cr-info"><div class="cr-name">Marcus Lim</div><div class="cr-handle">@marcuslim</div></div><div class="cr-last">$8.00</div></div>
+        <div class="contact-row" onclick="selectContact('Priya Nair','P','#00B37A')"><div class="cr-av" style="background:#00B37A">P</div><div class="cr-info"><div class="cr-name">Priya Nair</div><div class="cr-handle">@priyanair</div></div><div class="cr-last">$50.00</div></div>
+        <div class="contact-row" onclick="selectContact('Siti Norzahra','S','#7C3AED')"><div class="cr-av" style="background:#7C3AED">S</div><div class="cr-info"><div class="cr-name">Siti Norzahra</div><div class="cr-handle">@sitinorzahra</div></div><div class="cr-last">$25.00</div></div>
+        <div class="contact-row" onclick="selectContact('Zaki Fauzi','Z','#0891B2')"><div class="cr-av" style="background:#0891B2">Z</div><div class="cr-info"><div class="cr-name">Zaki Fauzi</div><div class="cr-handle">@zakifauzi</div></div><div class="cr-last">$15.00</div></div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="goScreen('home')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9L12 2L21 9V20C21 20.55 20.55 21 20 21H15V15H9V21H4C3.45 21 3 20.55 3 20V9Z" stroke="#A09E99" stroke-width="2" stroke-linejoin="round"/></svg></div><span class="nav-label">Home</span></button>
+      <button class="nav-btn active"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13" stroke="#E8001A" stroke-width="2" stroke-linecap="round"/><path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="#E8001A" stroke-width="2" stroke-linejoin="round"/></svg></div><span class="nav-label" style="color:var(--red)">Send</span></button>
+      <button class="nav-btn" onclick="showQR()"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="3" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="3" y="13" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="13" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="18" y="13" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="18" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="18" y="18" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/></svg></div><span class="nav-label">Scan</span></button>
+      <button class="nav-btn" onclick="goScreen('history')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#A09E99" stroke-width="2"/><path d="M12 7V12L15 15" stroke="#A09E99" stroke-width="2" stroke-linecap="round"/></svg></div><span class="nav-label">History</span></button>
+      <button class="nav-btn" onclick="goScreen('profile')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#A09E99" stroke-width="2"/><path d="M4 20C4 17 7.58 15 12 15C16.42 15 20 17 20 20" stroke="#A09E99" stroke-width="2" stroke-linecap="round"/></svg></div><span class="nav-label">Profile</span></button>
+    </div>
+  </div>
+
+  <!-- AMOUNT -->
+  <div class="screen" id="amount">
+    <div class="status-bar"></div>
+    <div class="send-header"><button class="back-btn" onclick="goScreen('send')">←</button><span class="send-htitle">Enter Amount</span></div>
+    <div class="scroll-area" style="padding-top:0">
+      <div class="amount-screen">
+        <div class="amt-recipient"><div class="amt-rec-av" id="amtAvatar" style="background:#E8001A">A</div><div class="amt-rec-name" id="amtName">Ahmad Razif</div><div class="amt-rec-handle">PayLah member</div></div>
+        <div class="amt-display"><span class="amt-cur">S$</span><span class="amt-val mono" id="amtDisplay">0</span></div>
+        <input class="note-input" type="text" placeholder="Add a note (optional)" id="amtNote">
+        <div class="numpad">
+          <button class="num-key" onclick="numPress('1')">1</button><button class="num-key" onclick="numPress('2')">2</button><button class="num-key" onclick="numPress('3')">3</button>
+          <button class="num-key" onclick="numPress('4')">4</button><button class="num-key" onclick="numPress('5')">5</button><button class="num-key" onclick="numPress('6')">6</button>
+          <button class="num-key" onclick="numPress('7')">7</button><button class="num-key" onclick="numPress('8')">8</button><button class="num-key" onclick="numPress('9')">9</button>
+          <button class="num-key" onclick="numPress('.')">.</button><button class="num-key" onclick="numPress('0')">0</button><button class="num-key del" onclick="numPress('del')">⌫</button>
+        </div>
+        <button class="send-confirm-btn" onclick="confirmSend()">Send Money →</button>
+      </div>
+    </div>
+    <div class="success-overlay" id="successOverlay">
+      <div class="success-icon">✓</div><div class="success-title">Sent!</div>
+      <div class="success-amt mono" id="successAmt">$0.00</div>
+      <div class="success-sub" id="successSub">Payment sent to Ahmad Razif</div><br>
+      <button class="success-done" onclick="afterSuccess()">Done</button>
+    </div>
+  </div>
+
+  <!-- ③ HISTORY -->
+  <div class="screen" id="history">
+    <div class="status-bar"></div>
+    <div class="hist-header">
+      <div class="hist-title">History</div>
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="setFilter(this)">All</button>
+        <button class="filter-tab" onclick="setFilter(this)">Sent</button>
+        <button class="filter-tab" onclick="setFilter(this)">Received</button>
+        <button class="filter-tab" onclick="setFilter(this)">QR Pay</button>
+        <button class="filter-tab" onclick="setFilter(this)">Top-up</button>
+      </div>
+    </div>
+    <div class="scroll-area" style="padding-top:4px">
+      <div class="hist-date-group"><div class="hist-date-label">Today — 26 Mar</div><div class="hist-card"><div class="hist-row"><div class="hist-ava ta-in">A</div><div class="hist-info"><div class="hist-name">Ahmad Razif</div><div class="hist-sub">PayLah Transfer · 10:22 AM</div></div><div class="hist-right"><div class="hist-amt" style="color:var(--green)">+$30.00</div><div class="hist-status hs-done">Received</div></div></div></div></div>
+      <div class="hist-date-group"><div class="hist-date-label">Yesterday — 25 Mar</div><div class="hist-card"><div class="hist-row"><div class="hist-ava ta-mrch">🍜</div><div class="hist-info"><div class="hist-name">Maxwell Food Centre</div><div class="hist-sub">QR Payment · 1:14 PM</div></div><div class="hist-right"><div class="hist-amt">−$6.50</div><div class="hist-status hs-done">Completed</div></div></div><div class="hist-row"><div class="hist-ava ta-top">💳</div><div class="hist-info"><div class="hist-name">EZ-Link Top Up</div><div class="hist-sub">Transit · 8:05 AM</div></div><div class="hist-right"><div class="hist-amt">−$20.00</div><div class="hist-status hs-done">Completed</div></div></div></div></div>
+      <div class="hist-date-group"><div class="hist-date-label">Mon — 24 Mar</div><div class="hist-card"><div class="hist-row"><div class="hist-ava ta-out">S</div><div class="hist-info"><div class="hist-name">Siti Norzahra</div><div class="hist-sub">PayLah Transfer · 8:31 PM</div></div><div class="hist-right"><div class="hist-amt">−$25.00</div><div class="hist-status hs-done">Sent</div></div></div><div class="hist-row"><div class="hist-ava ta-mrch">🛒</div><div class="hist-info"><div class="hist-name">FairPrice Online</div><div class="hist-sub">Online Purchase · 3:10 PM</div></div><div class="hist-right"><div class="hist-amt">−$43.80</div><div class="hist-status hs-done">Completed</div></div></div><div class="hist-row"><div class="hist-ava ta-out">K</div><div class="hist-info"><div class="hist-name">Kai Ting</div><div class="hist-sub">Split: Dinner · 10:02 PM</div></div><div class="hist-right"><div class="hist-amt">−$12.50</div><div class="hist-status hs-pend">Pending</div></div></div></div></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="goScreen('home')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9L12 2L21 9V20C21 20.55 20.55 21 20 21H15V15H9V21H4C3.45 21 3 20.55 3 20V9Z" stroke="#A09E99" stroke-width="2" stroke-linejoin="round"/></svg></div><span class="nav-label">Home</span></button>
+      <button class="nav-btn" onclick="goScreen('send')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13" stroke="#A09E99" stroke-width="2" stroke-linecap="round"/><path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="#A09E99" stroke-width="2" stroke-linejoin="round"/></svg></div><span class="nav-label">Send</span></button>
+      <button class="nav-btn" onclick="showQR()"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="3" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="3" y="13" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="13" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="18" y="13" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="18" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="18" y="18" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/></svg></div><span class="nav-label">Scan</span></button>
+      <button class="nav-btn active"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#E8001A" stroke-width="2"/><path d="M12 7V12L15 15" stroke="#E8001A" stroke-width="2" stroke-linecap="round"/></svg></div><span class="nav-label" style="color:var(--red)">History</span></button>
+      <button class="nav-btn" onclick="goScreen('profile')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#A09E99" stroke-width="2"/><path d="M4 20C4 17 7.58 15 12 15C16.42 15 20 17 20 20" stroke="#A09E99" stroke-width="2" stroke-linecap="round"/></svg></div><span class="nav-label">Profile</span></button>
+    </div>
+  </div>
+
+  <!-- ④ SPLIT -->
+  <div class="screen" id="split">
+    <div class="status-bar"></div>
+    <div class="split-header"><button class="back-btn" onclick="goScreen('home')">←</button><span class="send-htitle">Split Bills</span></div>
+    <div class="scroll-area" style="padding-top:0">
+      <div class="split-hero">
+        <div class="sh-label">Active Split</div>
+        <div class="sh-title">Team Dinner 🍽️</div>
+        <div class="sh-sub">Marina Bay Sands · 4 people</div>
+        <div class="sh-amt">$148.80 <span class="sh-per">/ $37.20 each</span></div>
+      </div>
+      <div class="gap-20"></div>
+      <div class="section-row"><span class="section-label">Members</span></div>
+      <div class="members-list">
+        <div class="member-row"><div class="mem-av" style="background:#E8001A">W</div><div class="mem-info"><div class="mem-name">Wei Jie (You)</div><div class="mem-status ms-paid">✓ Paid</div></div><div class="mem-amt">$37.20</div></div>
+        <div class="member-row"><div class="mem-av" style="background:#7C3AED">S</div><div class="mem-info"><div class="mem-name">Siti Norzahra</div><div class="mem-status ms-paid">✓ Paid</div></div><div class="mem-amt">$37.20</div></div>
+        <div class="member-row"><div class="mem-av" style="background:#2563EB">K</div><div class="mem-info"><div class="mem-name">Kai Ting</div><div class="mem-status ms-owed">Owes you $37.20</div></div><div class="mem-amt">$37.20</div></div>
+        <div class="member-row"><div class="mem-av" style="background:#00B37A">P</div><div class="mem-info"><div class="mem-name">Priya Nair</div><div class="mem-status ms-owed">Owes you $37.20</div></div><div class="mem-amt">$37.20</div></div>
+      </div>
+      <div class="gap-20"></div>
+      <button class="new-split-btn" onclick="openSub('newSplitScreen')">＋ New Split</button>
+      <div class="gap-20"></div>
+      <div class="section-row"><span class="section-label">Past Splits</span></div>
+      <div class="past-splits">
+        <div class="past-split-row"><div class="ps-icon">🎬</div><div class="ps-info"><div class="ps-name">Movie Night</div><div class="ps-meta">3 people · 20 Mar</div></div><div class="ps-status ps-settled">Settled</div></div>
+        <div class="past-split-row"><div class="ps-icon">🏖️</div><div class="ps-info"><div class="ps-name">Sentosa Trip</div><div class="ps-meta">6 people · 14 Mar</div></div><div class="ps-status ps-pending">Pending</div></div>
+        <div class="past-split-row"><div class="ps-icon">☕</div><div class="ps-info"><div class="ps-name">Coffee Run</div><div class="ps-meta">2 people · 10 Mar</div></div><div class="ps-status ps-settled">Settled</div></div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="goScreen('home')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9L12 2L21 9V20C21 20.55 20.55 21 20 21H15V15H9V21H4C3.45 21 3 20.55 3 20V9Z" stroke="#A09E99" stroke-width="2" stroke-linejoin="round"/></svg></div><span class="nav-label">Home</span></button>
+      <button class="nav-btn" onclick="goScreen('send')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13" stroke="#A09E99" stroke-width="2" stroke-linecap="round"/><path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="#A09E99" stroke-width="2" stroke-linejoin="round"/></svg></div><span class="nav-label">Send</span></button>
+      <button class="nav-btn" onclick="showQR()"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="3" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="3" y="13" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="13" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="18" y="13" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="18" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="18" y="18" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/></svg></div><span class="nav-label">Scan</span></button>
+      <button class="nav-btn" onclick="goScreen('history')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#A09E99" stroke-width="2"/><path d="M12 7V12L15 15" stroke="#A09E99" stroke-width="2" stroke-linecap="round"/></svg></div><span class="nav-label">History</span></button>
+      <button class="nav-btn" onclick="goScreen('profile')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#A09E99" stroke-width="2"/><path d="M4 20C4 17 7.58 15 12 15C16.42 15 20 17 20 20" stroke="#A09E99" stroke-width="2" stroke-linecap="round"/></svg></div><span class="nav-label">Profile</span></button>
+    </div>
+    <!-- NEW SPLIT SUB-SCREEN -->
+    <div class="sub-screen" id="newSplitScreen">
+      <div class="status-bar"></div>
+      <div class="sub-header"><button class="back-btn" onclick="closeSub('newSplitScreen')">←</button><span class="sub-title">New Split</span></div>
+      <div class="step-indicator"><div class="step-dot active" id="sd0"></div><div class="step-dot" id="sd1"></div><div class="step-dot" id="sd2"></div></div>
+      <div class="sub-scroll" style="padding-top:8px">
+        <!-- Step 1: Name & Amount -->
+        <div class="split-step active" id="splitStep0">
+          <div class="split-form-label">What are you splitting?</div>
+          <input class="split-input" type="text" id="splitName" placeholder="e.g. Dinner, Grab ride…" style="margin-bottom:20px">
+          <div class="split-form-label">Total Amount</div>
+          <input class="split-amount-big" type="number" id="splitAmount" placeholder="0.00" style="margin-bottom:20px">
+          <button class="next-btn" onclick="splitNext(0)">Continue →</button>
+        </div>
+        <!-- Step 2: Participants -->
+        <div class="split-step" id="splitStep1">
+          <div class="split-form-label">Split with</div>
+          <div class="participant-chip-row" id="chipRow">
+            <div class="pchip"><div class="pchip-av" style="background:#E8001A">W</div><span class="pchip-name">You</span></div>
+            <div class="pchip"><div class="pchip-av" style="background:#7C3AED">S</div><span class="pchip-name">Siti</span><span class="pchip-x" onclick="removeChip(this)">×</span></div>
+            <div class="pchip"><div class="pchip-av" style="background:#2563EB">K</div><span class="pchip-name">Kai Ting</span><span class="pchip-x" onclick="removeChip(this)">×</span></div>
+          </div>
+          <div class="add-participant-btn" onclick="addParticipant()"><span style="font-size:18px;color:var(--red)">＋</span><span class="apb-label">Add participant</span></div>
+          <div style="margin-top:16px;padding:12px 16px;background:var(--surface2);border-radius:var(--r-sm);">
+            <div style="font-size:12px;color:var(--ink-3);margin-bottom:4px">Each person pays</div>
+            <div style="font-size:24px;font-weight:800;color:var(--ink);font-family:'JetBrains Mono',monospace" id="perPersonAmt">$0.00</div>
+          </div>
+          <button class="next-btn" onclick="splitNext(1)">Review →</button>
+          <button class="next-btn secondary" onclick="splitBack(1)" style="margin-top:8px">← Back</button>
+        </div>
+        <!-- Step 3: Preview & Send -->
+        <div class="split-step" id="splitStep2">
+          <div class="split-preview-card">
+            <div class="spc-name">New Split</div>
+            <div class="spc-title" id="previewTitle">Dinner</div>
+            <div class="spc-each" id="previewEach">$0.00</div>
+            <div class="spc-sub">per person</div>
+          </div>
+          <div style="background:var(--surface);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-s);margin-bottom:8px;">
+            <div class="split-member-preview"><div class="mem-av" style="background:#E8001A;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0">W</div><div style="flex:1;padding:0 12px"><div style="font-size:14px;font-weight:600;color:var(--ink)">Wei Jie (You)</div><div style="font-size:12px;color:var(--green);font-weight:600">✓ Paid</div></div><div style="font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace" id="previewAmt1">$0.00</div></div>
+            <div class="split-member-preview" style="border-bottom:none"><div class="mem-av" style="background:#7C3AED;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0">S</div><div style="flex:1;padding:0 12px"><div style="font-size:14px;font-weight:600;color:var(--ink)">Siti</div><div style="font-size:12px;color:var(--amber);font-weight:600">Request pending</div></div><div style="font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace" id="previewAmt2">$0.00</div></div>
+          </div>
+          <button class="next-btn" onclick="splitConfirm()">Send Requests 🎉</button>
+          <button class="next-btn secondary" onclick="splitBack(2)" style="margin-top:8px">← Back</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ REWARDS -->
+  <div class="screen" id="rewards">
+    <div class="status-bar"></div>
+    <div class="rew-header"><div class="rew-title">Rewards</div><div class="rew-sub">Your deals, your way</div></div>
+    <div class="scroll-area" style="padding-top:4px">
+      <div class="points-card"><div class="pc-label">DBS Points</div><div><span class="pc-pts">4,280</span><span class="pc-unit">pts</span></div><div class="pc-expires">Expires 30 Jun 2026</div><div class="pc-progress-label">680 pts to next tier</div><div class="pc-progress"><div class="pc-fill"></div></div></div>
+      <div class="gap-20"></div>
+      <div class="section-row"><span class="section-label">Cashback Deals</span></div>
+      <div class="cashback-cards"><div class="cb-card"><div class="cb-emoji">🍔</div><div class="cb-merchant">McDonald's</div><div class="cb-offer">10% cashback on orders above $15</div><span class="cb-tag">10% BACK</span></div><div class="cb-card"><div class="cb-emoji">🛒</div><div class="cb-merchant">FairPrice</div><div class="cb-offer">5% cashback every weekend</div><span class="cb-tag">5% BACK</span></div><div class="cb-card"><div class="cb-emoji">⛽</div><div class="cb-merchant">Shell</div><div class="cb-offer">$0.08/L off petrol with PayLah</div><span class="cb-tag">$0.08/L</span></div><div class="cb-card"><div class="cb-emoji">🎬</div><div class="cb-merchant">Cathay</div><div class="cb-offer">$2 off movie tickets Tue–Wed</div><span class="cb-tag">$2 OFF</span></div></div>
+      <div class="gap-20"></div>
+      <div class="section-row"><span class="section-label">My Vouchers</span></div>
+      <div class="voucher-list"><div class="voucher-row"><div class="vou-icon">🎉</div><div class="vou-info"><div class="vou-title">$5 Off Any Transfer Fee</div><div class="vou-sub">Applies automatically on next transfer</div><div class="vou-expiry">Expires 31 Mar 2026</div></div><div class="vou-val">$5</div></div><div class="voucher-row"><div class="vou-icon">☕</div><div class="vou-info"><div class="vou-title">Free Kopi at Ya Kun</div><div class="vou-sub">Redeem with QR at any outlet</div><div class="vou-expiry">Expires 15 Apr 2026</div></div><div class="vou-val">FREE</div></div><div class="voucher-row"><div class="vou-icon">🏷️</div><div class="vou-info"><div class="vou-title">10% Off Lazada</div><div class="vou-sub">Min. spend $50 · code auto-applied</div><div class="vou-expiry">Expires 30 Apr 2026</div></div><div class="vou-val">10%</div></div></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="goScreen('home')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9L12 2L21 9V20C21 20.55 20.55 21 20 21H15V15H9V21H4C3.45 21 3 20.55 3 20V9Z" stroke="#A09E99" stroke-width="2" stroke-linejoin="round"/></svg></div><span class="nav-label">Home</span></button>
+      <button class="nav-btn" onclick="goScreen('send')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13" stroke="#A09E99" stroke-width="2" stroke-linecap="round"/><path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="#A09E99" stroke-width="2" stroke-linejoin="round"/></svg></div><span class="nav-label">Send</span></button>
+      <button class="nav-btn" onclick="showQR()"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="3" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="3" y="13" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="13" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="18" y="13" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="18" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="18" y="18" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/></svg></div><span class="nav-label">Scan</span></button>
+      <button class="nav-btn" onclick="goScreen('history')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#A09E99" stroke-width="2"/><path d="M12 7V12L15 15" stroke="#A09E99" stroke-width="2" stroke-linecap="round"/></svg></div><span class="nav-label">History</span></button>
+      <button class="nav-btn" onclick="goScreen('profile')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#A09E99" stroke-width="2"/><path d="M4 20C4 17 7.58 15 12 15C16.42 15 20 17 20 20" stroke="#A09E99" stroke-width="2" stroke-linecap="round"/></svg></div><span class="nav-label">Profile</span></button>
+    </div>
+  </div>
+
+  <!-- ⑥ PROFILE -->
+  <div class="screen" id="profile">
+    <div class="status-bar"></div>
+    <div class="scroll-area" style="padding-top:0;padding-bottom:calc(var(--nav-h) + var(--safe-bot) + 12px)">
+      <div class="profile-hero"><div class="ph-avatar">W</div><div class="ph-info"><div class="ph-name">Wei Jie Tan</div><div class="ph-phone">+65 9123 4567</div><div class="ph-badge">⭐ DBS Treasures Member</div></div></div>
+      <div class="profile-stats"><div class="pstat"><div class="pstat-val">$12k</div><div class="pstat-label">Sent this year</div></div><div class="pstat"><div class="pstat-val">4,280</div><div class="pstat-label">Reward pts</div></div><div class="pstat"><div class="pstat-val">2y+</div><div class="pstat-label">Member since</div></div></div>
+      <div class="gap-24"></div>
+      <div class="section-row"><span class="section-label">Account</span></div>
+      <div style="padding:0 20px"><div class="menu-group">
+        <div class="menu-item" onclick="openSub('notifScreen')"><div class="mi-icon" style="background:#FFF0F1">🔔</div><span class="mi-text">Notifications</span><div class="mi-tag">2 new</div><span class="mi-right">›</span></div>
+        <div class="menu-item" onclick="openSub('savingsScreen')"><div class="mi-icon" style="background:#F0FBF4">💰</div><span class="mi-text">Saving Pockets</span><span class="mi-right">›</span></div>
+        <div class="menu-item" onclick="openSub('linkedScreen')"><div class="mi-icon" style="background:#EEF2FF">🔗</div><span class="mi-text">Linked Accounts</span><span class="mi-right">›</span></div>
+        <div class="menu-item" onclick="goScreen('rewards')"><div class="mi-icon" style="background:#FFF8E1">🎁</div><span class="mi-text">Rewards & Vouchers</span><span class="mi-right">›</span></div>
+      </div></div>
+      <div class="gap-16"></div>
+      <div class="section-row"><span class="section-label">Security</span></div>
+      <div style="padding:0 20px"><div class="menu-group">
+        <div class="menu-item" onclick="openSub('pinScreen')"><div class="mi-icon" style="background:#FFF0F1">🔒</div><span class="mi-text">Change PIN</span><span class="mi-right">›</span></div>
+        <div class="menu-item" onclick="openSub('bioScreen')"><div class="mi-icon" style="background:#F5F0FF">📲</div><span class="mi-text">Biometric Login</span><div class="mi-tag">On</div><span class="mi-right">›</span></div>
+        <div class="menu-item" onclick="openSub('limitsScreen')"><div class="mi-icon" style="background:#F0FBF4">🛡️</div><span class="mi-text">Transaction Limits</span><span class="mi-right">›</span></div>
+      </div></div>
+      <div class="gap-16"></div>
+      <button class="logout-btn">Log Out</button>
+      <div class="gap-24"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="goScreen('home')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9L12 2L21 9V20C21 20.55 20.55 21 20 21H15V15H9V21H4C3.45 21 3 20.55 3 20V9Z" stroke="#A09E99" stroke-width="2" stroke-linejoin="round"/></svg></div><span class="nav-label">Home</span></button>
+      <button class="nav-btn" onclick="goScreen('send')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13" stroke="#A09E99" stroke-width="2" stroke-linecap="round"/><path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="#A09E99" stroke-width="2" stroke-linejoin="round"/></svg></div><span class="nav-label">Send</span></button>
+      <button class="nav-btn" onclick="showQR()"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="3" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="3" y="13" width="8" height="8" rx="1.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="13" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="18" y="13" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="13" y="18" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/><rect x="18" y="18" width="3" height="3" rx="0.5" stroke="#A09E99" stroke-width="2"/></svg></div><span class="nav-label">Scan</span></button>
+      <button class="nav-btn" onclick="goScreen('history')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#A09E99" stroke-width="2"/><path d="M12 7V12L15 15" stroke="#A09E99" stroke-width="2" stroke-linecap="round"/></svg></div><span class="nav-label">History</span></button>
+      <button class="nav-btn active"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#E8001A" stroke-width="2"/><path d="M4 20C4 17 7.58 15 12 15C16.42 15 20 17 20 20" stroke="#E8001A" stroke-width="2" stroke-linecap="round"/></svg></div><span class="nav-label" style="color:var(--red)">Profile</span></button>
+    </div>
+
+    <!-- NOTIFICATIONS SUB-SCREEN -->
+    <div class="sub-screen" id="notifScreen">
+      <div class="status-bar"></div>
+      <div class="sub-header"><button class="back-btn" onclick="closeSub('notifScreen')">←</button><span class="sub-title">Notifications</span></div>
+      <div class="sub-scroll">
+        <div class="notif-group-label">New</div>
+        <div style="margin:0 20px;background:var(--surface);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-s)">
+          <div class="notif-row unread"><div class="notif-unread-dot"></div><div class="notif-icon-wrap" style="background:#E6FBF4">💸</div><div class="notif-body"><div class="notif-title">Ahmad paid you $30.00</div><div class="notif-desc">PayLah transfer received — tap to view details</div><div class="notif-time">Today, 10:22 AM</div></div></div>
+          <div class="notif-row unread"><div class="notif-unread-dot"></div><div class="notif-icon-wrap" style="background:#FFF3CD">🎁</div><div class="notif-body"><div class="notif-title">New voucher unlocked!</div><div class="notif-desc">You've earned a Free Kopi voucher from Ya Kun. Expires 15 Apr.</div><div class="notif-time">Yesterday, 3:10 PM</div></div></div>
+        </div>
+        <div class="notif-group-label">Earlier</div>
+        <div style="margin:0 20px;background:var(--surface);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-s)">
+          <div class="notif-row"><div class="notif-icon-wrap" style="background:#FFF0F1">🧾</div><div class="notif-body"><div class="notif-title">Kai Ting owes you $37.20</div><div class="notif-desc">Team Dinner split — reminder sent to Kai Ting</div><div class="notif-time">25 Mar, 9:05 PM</div></div></div>
+          <div class="notif-row"><div class="notif-icon-wrap" style="background:#EEF2FF">🔐</div><div class="notif-body"><div class="notif-title">New login detected</div><div class="notif-desc">PayLah signed in from iPhone 15 Pro · Singapore</div><div class="notif-time">24 Mar, 8:31 AM</div></div></div>
+          <div class="notif-row"><div class="notif-icon-wrap" style="background:#F0FBF4">✅</div><div class="notif-body"><div class="notif-title">$43.80 paid to FairPrice</div><div class="notif-desc">Online purchase completed successfully</div><div class="notif-time">24 Mar, 3:10 PM</div></div></div>
+        </div>
+        <div class="gap-20"></div>
+      </div>
+    </div>
+
+    <!-- SAVINGS POCKETS SUB-SCREEN -->
+    <div class="sub-screen" id="savingsScreen">
+      <div class="status-bar"></div>
+      <div class="sub-header"><button class="back-btn" onclick="closeSub('savingsScreen')">←</button><span class="sub-title">Saving Pockets</span></div>
+      <div class="sub-scroll" style="padding:16px 20px 0">
+        <div class="pocket-full-card" style="margin-bottom:14px">
+          <div class="pfc-header"><div><div class="pfc-name">Japan Trip</div><div class="pfc-type">Savings Goal</div></div><div class="pfc-emoji">✈️</div></div>
+          <div class="pfc-body">
+            <div class="pfc-amount">$1,240.00</div>
+            <div class="pfc-goal-line">Goal: $2,000.00 · Started Feb 2026</div>
+            <div class="pfc-bar"><div class="pfc-fill" style="width:62%"></div></div>
+            <div class="pfc-pct">62% saved — $760 to go</div>
+            <div class="pfc-action-row"><button class="pfc-btn primary">Top Up</button><button class="pfc-btn ghost">Withdraw</button></div>
+          </div>
+        </div>
+        <div class="pocket-full-card" style="margin-bottom:14px">
+          <div class="pfc-header" style="background:var(--blue)"><div><div class="pfc-name">Emergency Fund</div><div class="pfc-type">Savings Goal</div></div><div class="pfc-emoji">🛡️</div></div>
+          <div class="pfc-body">
+            <div class="pfc-amount">$3,500.00</div>
+            <div class="pfc-goal-line">Goal: $5,000.00 · Started Jan 2025</div>
+            <div class="pfc-bar"><div class="pfc-fill" style="width:70%;background:linear-gradient(90deg,#4A90E2,#2563EB)"></div></div>
+            <div class="pfc-pct" style="color:var(--blue)">70% saved — $1,500 to go</div>
+            <div class="pfc-action-row"><button class="pfc-btn primary" style="background:var(--blue)">Top Up</button><button class="pfc-btn ghost">Withdraw</button></div>
+          </div>
+        </div>
+        <button class="add-pocket-btn">＋ Create New Pocket</button>
+        <div class="gap-20"></div>
+      </div>
+    </div>
+
+    <!-- LINKED ACCOUNTS SUB-SCREEN -->
+    <div class="sub-screen" id="linkedScreen">
+      <div class="status-bar"></div>
+      <div class="sub-header"><button class="back-btn" onclick="closeSub('linkedScreen')">←</button><span class="sub-title">Linked Accounts</span></div>
+      <div class="sub-scroll" style="padding:20px 20px 0">
+        <div style="font-size:12px;color:var(--ink-3);margin-bottom:14px;line-height:1.5">Your linked bank accounts are used for top-ups and withdrawals.</div>
+        <div class="linked-card" style="margin-bottom:14px">
+          <div class="linked-row"><div class="linked-bank-logo" style="background:#FFF0F1">🏦</div><div class="linked-info"><div class="linked-bank">DBS Bank</div><div class="linked-acc">••••  ••••  3847</div></div><div class="linked-status ls-active">Active</div></div>
+          <div class="linked-row"><div class="linked-bank-logo" style="background:#EEF2FF">🏛️</div><div class="linked-info"><div class="linked-bank">POSB Savings</div><div class="linked-acc">••••  ••••  2291</div></div><div class="linked-status ls-active">Active</div></div>
+        </div>
+        <div style="background:var(--surface2);border-radius:var(--r-md);padding:14px 16px;margin-bottom:16px">
+          <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px">PayNow Linked</div>
+          <div style="font-size:12px;color:var(--ink-3)">Mobile: +65 9123 4567 · NRIC: S•••••567J</div>
+        </div>
+        <button class="add-bank-btn">＋ Link Another Bank</button>
+        <div class="gap-20"></div>
+      </div>
+    </div>
+
+    <!-- CHANGE PIN SUB-SCREEN -->
+    <div class="sub-screen" id="pinScreen">
+      <div class="status-bar"></div>
+      <div class="sub-header"><button class="back-btn" onclick="closeSub('pinScreen');resetPin()">←</button><span class="sub-title">Change PIN</span></div>
+      <div class="sub-scroll" style="padding-top:0">
+        <div class="amount-screen" style="padding-top:0">
+          <div class="amt-recipient" style="padding-bottom:16px">
+            <div style="width:64px;height:64px;border-radius:50%;background:#FFF0F1;display:flex;align-items:center;justify-content:center;font-size:30px">🔒</div>
+          </div>
+          <div class="pin-title-big" id="pinTitle">Enter current PIN</div>
+          <div class="pin-step-label" id="pinSubLabel">4-digit PIN</div>
+          <div class="pin-display" id="pinDisplay">
+            <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+          </div>
+          <div class="numpad">
+            <button class="num-key" onclick="pinPress('1')">1</button><button class="num-key" onclick="pinPress('2')">2</button><button class="num-key" onclick="pinPress('3')">3</button>
+            <button class="num-key" onclick="pinPress('4')">4</button><button class="num-key" onclick="pinPress('5')">5</button><button class="num-key" onclick="pinPress('6')">6</button>
+            <button class="num-key" onclick="pinPress('7')">7</button><button class="num-key" onclick="pinPress('8')">8</button><button class="num-key" onclick="pinPress('9')">9</button>
+            <button class="num-key empty"></button><button class="num-key" onclick="pinPress('0')">0</button><button class="num-key del" onclick="pinPress('del')">⌫</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BIOMETRIC LOGIN SUB-SCREEN -->
+    <div class="sub-screen" id="bioScreen">
+      <div class="status-bar"></div>
+      <div class="sub-header"><button class="back-btn" onclick="closeSub('bioScreen')">←</button><span class="sub-title">Biometric Login</span></div>
+      <div class="sub-scroll">
+        <div class="bio-hero">
+          <div class="bio-icon-ring" id="bioIcon">👆</div>
+          <div class="bio-title">Biometric Authentication</div>
+          <div class="bio-desc">Use Face ID or Touch ID to log in quickly and securely without entering your PIN each time.</div>
+        </div>
+        <div style="padding:0 20px">
+          <div class="toggle-row" style="margin-bottom:10px">
+            <div><div class="toggle-label">Face ID</div><div class="toggle-sub">Login with facial recognition</div></div>
+            <div class="toggle-switch" id="faceToggle" onclick="toggleBio('faceToggle','faceIcon')"><div class="toggle-thumb"></div></div>
+          </div>
+          <div class="toggle-row" style="margin-bottom:10px">
+            <div><div class="toggle-label">Touch ID</div><div class="toggle-sub">Login with fingerprint</div></div>
+            <div class="toggle-switch" id="touchToggle" onclick="toggleBio('touchToggle','touchIcon')"><div class="toggle-thumb"></div></div>
+          </div>
+          <div class="toggle-row" style="margin-bottom:24px">
+            <div><div class="toggle-label">Biometric for Payments</div><div class="toggle-sub">Authenticate each transaction</div></div>
+            <div class="toggle-switch off" id="payToggle" onclick="toggleBio('payToggle')"><div class="toggle-thumb"></div></div>
+          </div>
+          <div style="background:var(--surface2);border-radius:var(--r-md);padding:14px 16px;font-size:12px;color:var(--ink-3);line-height:1.6">
+            Your biometric data is stored locally on your device and never shared with DBS servers.
+          </div>
+        </div>
+        <div class="gap-20"></div>
+      </div>
+    </div>
+
+    <!-- TRANSACTION LIMITS SUB-SCREEN -->
+    <div class="sub-screen" id="limitsScreen">
+      <div class="status-bar"></div>
+      <div class="sub-header"><button class="back-btn" onclick="closeSub('limitsScreen')">←</button><span class="sub-title">Transaction Limits</span></div>
+      <div class="sub-scroll" style="padding:16px 20px 0">
+        <div style="font-size:12px;color:var(--ink-3);margin-bottom:16px;line-height:1.5">Daily limits reset at midnight (SGT). Contact DBS to raise limits above default.</div>
+        <div class="limit-card" style="margin-bottom:14px">
+          <div class="limit-row">
+            <div class="limit-label">PayLah Transfers</div>
+            <div class="limit-sub">Per transaction & daily limit</div>
+            <div class="limit-bar-track"><div class="limit-bar-fill" style="width:42%"></div></div>
+            <div class="limit-nums"><span class="limit-used">$2,100 used</span><span class="limit-max">$5,000 / day</span></div>
+            <button class="limit-edit-btn">Edit Limit</button>
+          </div>
+          <div class="limit-row">
+            <div class="limit-label">QR Payments</div>
+            <div class="limit-sub">PayNow & merchant QR</div>
+            <div class="limit-bar-track"><div class="limit-bar-fill" style="width:13%;background:var(--green)"></div></div>
+            <div class="limit-nums"><span class="limit-used" style="color:var(--green)">$65 used</span><span class="limit-max">$500 / day</span></div>
+            <button class="limit-edit-btn">Edit Limit</button>
+          </div>
+          <div class="limit-row">
+            <div class="limit-label">Overseas Transfers</div>
+            <div class="limit-sub">International remittance</div>
+            <div class="limit-bar-track"><div class="limit-bar-fill" style="width:0%"></div></div>
+            <div class="limit-nums"><span class="limit-used">$0 used</span><span class="limit-max">$1,000 / day</span></div>
+            <button class="limit-edit-btn">Edit Limit</button>
+          </div>
+        </div>
+        <div style="background:var(--surface2);border-radius:var(--r-md);padding:14px 16px">
+          <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px">Single Transaction Cap</div>
+          <div style="font-size:20px;font-weight:800;color:var(--ink);font-family:'JetBrains Mono',monospace">$1,000</div>
+          <div style="font-size:12px;color:var(--ink-3);margin-top:2px">Per transfer · applies across all types</div>
+        </div>
+        <div class="gap-20"></div>
+      </div>
+    </div>
+
+  </div><!-- /profile -->
+
+  <!-- QR OVERLAY -->
+  <div class="qr-overlay" id="qrOverlay">
+    <div class="qr-top-bar"><div class="qr-top-title">Scan to Pay</div><div class="qr-flash-btn">⚡</div></div>
+    <div class="qr-viewfinder"><div class="qr-bg"></div><div class="qr-frame"><div class="qr-corner tl"></div><div class="qr-corner tr"></div><div class="qr-corner bl"></div><div class="qr-corner br"></div><div class="qr-scan-line"></div></div></div>
+    <div class="qr-instructions"><div class="qr-hint">Point camera at any PayNow or SGQR code</div><button class="qr-close" onclick="hideQR()">✕ Close</button></div>
+  </div>
+
+</div><!-- /phone-shell -->
+
+<!-- SIDE PANEL -->
+<div class="side-panel">
+  <div class="sp-badge">SURVEY-DRIVEN REDESIGN</div>
+  <div class="sp-title">PayLah!<br>Full App<br>Redesign</div>
+  <div class="sp-sub">6 fully interactive screens built from 14 user survey responses. Now with all navigations wired — More sheet, New Split flow, and all 6 Profile sub-screens.</div>
+  <div class="sp-nav-hint">
+    <div class="sp-nav-hint-label">Tap to explore screens</div>
+    <div class="screen-nav-list">
+      <div class="snl-chip active">🏠 Home</div>
+      <div class="snl-chip">↗ Send Money</div>
+      <div class="snl-chip">📷 Scan QR</div>
+      <div class="snl-chip">📋 History</div>
+      <div class="snl-chip">🧾 Split Bills</div>
+      <div class="snl-chip">🎁 Rewards</div>
+      <div class="snl-chip">👤 Profile</div>
+    </div>
+  </div>
+  <div class="finding-item"><div class="fi-num">+</div><div class="fi-body"><div class="fi-title">More Sheet (Home)</div><div class="fi-desc">Tap ⋯ More on the home quick actions to open a bottom sheet with 8 shortcuts — splits, savings, rewards, linked accounts, notifications, statements, spending and settings.</div><span class="fi-tag">NEW</span></div></div>
+  <div class="finding-item"><div class="fi-num">+</div><div class="fi-body"><div class="fi-title">New Split Flow (Split screen)</div><div class="fi-desc">3-step wizard: name & amount → add participants with per-person calc → review and send requests. Fully interactive with live calculations.</div><span class="fi-tag">NEW</span></div></div>
+  <div class="finding-item"><div class="fi-num">+</div><div class="fi-body"><div class="fi-title">Profile Sub-screens (×6)</div><div class="fi-desc">Notifications (grouped, unread dots), Saving Pockets (cards with progress + actions), Linked Accounts (bank list + PayNow), Change PIN (numpad, 3-step), Biometric Login (toggles), Transaction Limits (bar charts, edit).</div><span class="fi-tag">ALL WIRED</span></div></div>
+  <div class="sp-divider"></div>
+  <div class="sp-footer">Interactive prototype · Survey data March 2026<br>DBS PayLah! brand colours retained (red #E8001A)<br>Typeface: Sora + JetBrains Mono</div>
+</div>
+
+<script>
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const t = document.getElementById(id);
+  if (t) t.classList.add('active');
+  const labels = {home:'🏠 Home',send:'↗ Send Money',history:'📋 History',split:'🧾 Split Bills',rewards:'🎁 Rewards',profile:'👤 Profile',amount:'↗ Send Money'};
+  document.querySelectorAll('.snl-chip').forEach(c => c.classList.toggle('active', c.textContent.trim() === (labels[id]||'')));
+}
+function showQR(){document.getElementById('qrOverlay').classList.add('show');}
+function hideQR(){document.getElementById('qrOverlay').classList.remove('show');}
+function toggleBalance(btn){
+  const i=document.querySelector('.bal-int'),d=document.querySelector('.bal-dec');
+  if(i.textContent==='248'){i.textContent='•••';d.textContent='';btn.textContent='🙈';}
+  else{i.textContent='248';d.textContent='.50';btn.textContent='👁';}
+}
+/* MORE SHEET */
+function showMore(){document.getElementById('moreScrim').classList.add('show');document.getElementById('moreSheet').classList.add('show');}
+function hideMore(){document.getElementById('moreScrim').classList.remove('show');document.getElementById('moreSheet').classList.remove('show');}
+/* SUB-SCREENS */
+function openSub(id){document.getElementById(id).classList.add('show');}
+function closeSub(id){document.getElementById(id).classList.remove('show');}
+/* SEND FLOW */
+let currentContact={name:'Ahmad Razif',initial:'A',color:'#E8001A'},amountStr='0';
+function selectContact(name,initial,color){
+  currentContact={name,initial,color};
+  document.getElementById('amtAvatar').textContent=initial;
+  document.getElementById('amtAvatar').style.background=color;
+  document.getElementById('amtName').textContent=name;
+  amountStr='0';updateAmtDisplay();goScreen('amount');
+}
+function numPress(key){
+  if(key==='del')amountStr=amountStr.length>1?amountStr.slice(0,-1):'0';
+  else if(key==='.'){if(!amountStr.includes('.'))amountStr+='.';}
+  else{if(amountStr==='0')amountStr=key;else if(amountStr.includes('.')&&amountStr.split('.')[1].length>=2)return;else amountStr+=key;}
+  updateAmtDisplay();
+}
+function updateAmtDisplay(){const el=document.getElementById('amtDisplay');el.textContent=amountStr;el.classList.toggle('has-val',parseFloat(amountStr)>0);}
+function confirmSend(){const amt=parseFloat(amountStr);if(!amt||amt<=0)return;document.getElementById('successAmt').textContent='$'+amt.toFixed(2);document.getElementById('successSub').textContent='Payment sent to '+currentContact.name;document.getElementById('successOverlay').classList.add('show');}
+function afterSuccess(){document.getElementById('successOverlay').classList.remove('show');amountStr='0';updateAmtDisplay();goScreen('home');}
+function setFilter(el){el.closest('.filter-tabs').querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');}
+function filterContacts(val){document.querySelectorAll('#allContacts .contact-row').forEach(r=>{r.style.display=r.querySelector('.cr-name').textContent.toLowerCase().includes(val.toLowerCase())?'':'none';});}
+/* NEW SPLIT FLOW */
+let splitStep=0;
+const stepParticipants=[{name:'You',color:'#E8001A',init:'W'},{name:'Siti',color:'#7C3AED',init:'S'},{name:'Kai Ting',color:'#2563EB',init:'K'}];
+function splitNext(from){
+  if(from===0){
+    const name=document.getElementById('splitName').value||'Split';
+    const amt=parseFloat(document.getElementById('splitAmount').value)||0;
+    updateSplitCalc(amt);
+    document.getElementById('previewTitle').textContent=name;
+    splitGoStep(1);
+  } else if(from===1){
+    const amt=parseFloat(document.getElementById('splitAmount').value)||0;
+    const n=document.querySelectorAll('#chipRow .pchip').length;
+    const each=n>0?(amt/n):0;
+    document.getElementById('previewEach').textContent='$'+each.toFixed(2);
+    document.getElementById('previewAmt1').textContent='$'+each.toFixed(2);
+    document.getElementById('previewAmt2').textContent='$'+each.toFixed(2);
+    splitGoStep(2);
+  }
+}
+function splitBack(from){splitGoStep(from-1);}
+function splitGoStep(n){
+  document.querySelectorAll('.split-step').forEach((s,i)=>s.classList.toggle('active',i===n));
+  document.querySelectorAll('.step-dot').forEach((d,i)=>{d.classList.toggle('active',i===n);});
+  splitStep=n;
+}
+function updateSplitCalc(amt){
+  const n=document.querySelectorAll('#chipRow .pchip').length;
+  document.getElementById('perPersonAmt').textContent=n>0?'$'+(amt/n).toFixed(2):'$0.00';
+}
+function removeChip(x){x.parentElement.remove();updateSplitCalc(parseFloat(document.getElementById('splitAmount').value)||0);}
+const extraPeople=[{name:'Ahmad',color:'#E8001A',init:'A'},{name:'Priya',color:'#00B37A',init:'P'},{name:'Marcus',color:'#F59E0B',init:'M'}];
+let addIdx=0;
+function addParticipant(){
+  if(addIdx>=extraPeople.length)return;
+  const p=extraPeople[addIdx++];
+  const row=document.getElementById('chipRow');
+  const chip=document.createElement('div');chip.className='pchip';
+  chip.innerHTML=`<div class="pchip-av" style="background:${p.color}">${p.init}</div><span class="pchip-name">${p.name}</span><span class="pchip-x" onclick="removeChip(this)">×</span>`;
+  row.appendChild(chip);
+  updateSplitCalc(parseFloat(document.getElementById('splitAmount').value)||0);
+}
+function splitConfirm(){
+  closeSub('newSplitScreen');
+  splitGoStep(0);
+  document.getElementById('splitName').value='';
+  document.getElementById('splitAmount').value='';
+  addIdx=0;
+}
+/* PIN */
+let pinStr='',pinPhase=0;
+const pinTitles=['Enter current PIN','Enter new PIN','Confirm new PIN'];
+function pinPress(key){
+  if(key==='del'){pinStr=pinStr.slice(0,-1);}
+  else if(pinStr.length<4){pinStr+=key;}
+  updatePinDisplay();
+  if(pinStr.length===4)setTimeout(advancePin,300);
+}
+function updatePinDisplay(){
+  for(let i=0;i<4;i++){document.getElementById('pd'+i).classList.toggle('filled',i<pinStr.length);}
+}
+function advancePin(){
+  pinStr='';updatePinDisplay();pinPhase++;
+  if(pinPhase>=3){pinPhase=0;document.getElementById('pinTitle').textContent='PIN Changed!';document.getElementById('pinSubLabel').textContent='✓ Your PIN has been updated';setTimeout(()=>{document.getElementById('pinTitle').textContent='Enter current PIN';document.getElementById('pinSubLabel').textContent='4-digit PIN';pinPhase=0;},2000);}
+  else{document.getElementById('pinTitle').textContent=pinTitles[pinPhase];document.getElementById('pinSubLabel').textContent='4-digit PIN';}
+}
+function resetPin(){pinStr='';pinPhase=0;updatePinDisplay();document.getElementById('pinTitle').textContent='Enter current PIN';document.getElementById('pinSubLabel').textContent='4-digit PIN';}
+/* BIOMETRIC TOGGLES */
+function toggleBio(id){
+  const el=document.getElementById(id);
+  el.classList.toggle('off');
+}
+</script>
+</body>
+</html>
